@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Koushal Trading Journal</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: #080f1e;
+    color: white;
+    font-family: Arial, sans-serif;
+}
+
+header {
+    background: #111c30;
+    text-align: center;
+    padding: 25px;
+    border-bottom: 2px solid #00d4ff;
+}
+
+header h1 {
+    color: #00d4ff;
+    letter-spacing: 2px;
+}
+
+header p {
+    color: #9baec9;
+}
+
+.container {
+    max-width: 1100px;
+    margin: auto;
+    padding: 20px;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+    margin: 20px 0;
+}
+
+.stat {
+    background: #16243b;
+    padding: 20px;
+    border-radius: 10px;
+    text-align: center;
+}
+
+.stat h2 {
+    color: #00d4ff;
+}
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 20px 0;
+}
+
+button {
+    border: none;
+    padding: 12px 17px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.add {
+    background: #00d4ff;
+    color: #00111d;
+}
+
+.export {
+    background: #00c985;
+    color: black;
+}
+
+.import {
+    background: #f5b942;
+    color: black;
+}
+
+.delete {
+    background: #ff4757;
+    color: white;
+}
+
+.card {
+    background: #16243b;
+    padding: 22px;
+    border-radius: 12px;
+    margin-bottom: 20px;
+    border: 1px solid #263c5c;
+}
+
+.card h2 {
+    color: #00d4ff;
+}
+
+form {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+}
+
+label {
+    color: #b9c9df;
+    font-size: 14px;
+}
+
+input, select {
+    width: 100%;
+    padding: 13px;
+    margin-top: 7px;
+    background: #091426;
+    border: 1px solid #344967;
+    border-radius: 6px;
+    color: white;
+}
+
+.save {
+    grid-column: span 2;
+    background: #00d48a;
+    color: black;
+}
+
+.trade {
+    background: #16243b;
+    padding: 20px;
+    margin-top: 15px;
+    border-radius: 10px;
+    border-left: 4px solid #00d4ff;
+}
+
+.trade h3 {
+    color: #00d4ff;
+}
+
+.trade p {
+    line-height: 1.9;
+    color: #d1dcec;
+    overflow-wrap: anywhere;
+}
+
+.win {
+    color: #00e69a;
+}
+
+.loss {
+    color: #ff5969;
+}
+
+.open {
+    color: #ffc857;
+}
+
+.hidden {
+    display: none;
+}
+
+@media(max-width:600px) {
+    .stats {
+        grid-template-columns: 1fr;
+    }
+
+    form {
+        grid-template-columns: 1fr;
+    }
+
+    .save {
+        grid-column: span 1;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>DEVELOP BY KOUSHAL</h1>
+    <p>MY PERSONAL TRADING JOURNAL</p>
+</header>
+
+<div class="container">
+
+    <h2>📊 TRADING DASHBOARD</h2>
+
+    <div class="stats">
+
+        <div class="stat">
+            <h3>Total Trades</h3>
+            <h2 id="total">0</h2>
+        </div>
+
+        <div class="stat">
+            <h3>Total Wins</h3>
+            <h2 id="wins">0</h2>
+        </div>
+
+        <div class="stat">
+            <h3>Total Losses</h3>
+            <h2 id="losses">0</h2>
+        </div>
+
+    </div>
+
+    <div class="actions">
+
+        <button class="add" onclick="showForm()">
+            + NEW TRADE
+        </button>
+
+        <button class="export" onclick="exportBackup()">
+            EXPORT BACKUP
+        </button>
+
+        <button class="import"
+        onclick="document.getElementById('backupFile').click()">
+            IMPORT BACKUP
+        </button>
+
+        <input type="file"
+        id="backupFile"
+        accept=".json,application/json"
+        class="hidden"
+        onchange="importBackup(event)">
+
+    </div>
+
+    <div class="card hidden" id="tradeForm">
+
+        <h2>NEW TRADE SHEET</h2>
+
+        <form id="form">
+
+            <div>
+                <label>Date & Time</label>
+                <input type="datetime-local" id="date" required>
+            </div>
+
+            <div>
+                <label>Market</label>
+                <input type="text" id="market"
+                placeholder="Example: XAUUSD" required>
+            </div>
+
+            <div>
+                <label>Entry</label>
+                <input type="number" step="any"
+                id="entry" required>
+            </div>
+
+            <div>
+                <label>Units</label>
+                <input type="number" step="any"
+                id="units" required>
+            </div>
+
+            <div>
+                <label>Stop Loss (SL)</label>
+                <input type="number" step="any"
+                id="sl" required>
+            </div>
+
+            <div>
+                <label>Take Profit (TP)</label>
+                <input type="number" step="any"
+                id="tp" required>
+            </div>
+
+            <div>
+                <label>Result</label>
+                <select id="result">
+                    <option value="Open">Open</option>
+                    <option value="Win">Win</option>
+                    <option value="Loss">Loss</option>
+                    <option value="Break Even">Break Even</option>
+                </select>
+            </div>
+
+            <div>
+                <label>Position</label>
+                <select id="position">
+                    <option value="Buy">Buy</option>
+                    <option value="Sell">Sell</option>
+                </select>
+            </div>
+
+            <button class="save" type="submit">
+                SAVE TRADE
+            </button>
+
+        </form>
+
+    </div>
+
+    <h2>📁 MY TRADE SHEETS</h2>
+
+    <div id="trades"></div>
+
+</div>
+
+<script>
+
+const STORAGE_KEY = "koushalTrades";
+
+let trades = [];
+
+try {
+    const saved = JSON.parse(
+        localStorage.getItem(STORAGE_KEY) || "[]"
+    );
+
+    trades = Array.isArray(saved) ? saved : [];
+} catch {
+    trades = [];
+}
+
+function saveData() {
+    try {
+        localStorage.setItem(
+            STORAGE_KEY,
+            JSON.stringify(trades)
+        );
+        return true;
+    } catch {
+        alert("Storage full! Please export your backup.");
+        return false;
+    }
+}
+
+function showForm() {
+
+    document.getElementById("tradeForm")
+    .classList.remove("hidden");
+
+    const now = new Date();
+
+    now.setMinutes(
+        now.getMinutes() - now.getTimezoneOffset()
+    );
+
+    document.getElementById("date").value =
+    now.toISOString().slice(0,16);
+
+    document.getElementById("tradeForm")
+    .scrollIntoView({behavior:"smooth"});
+
+}
+
+document.getElementById("form")
+.addEventListener("submit", function(e) {
+
+    e.preventDefault();
+
+    const trade = {
+
+        id: Date.now().toString() +
+            Math.random().toString(36).slice(2),
+
+        date: document.getElementById("date").value,
+
+        market: document.getElementById("market").value,
+
+        entry: document.getElementById("entry").value,
+
+        units: document.getElementById("units").value,
+
+        sl: document.getElementById("sl").value,
+
+        tp: document.getElementById("tp").value,
+
+        result: document.getElementById("result").value,
+
+        position: document.getElementById("position").value
+
+    };
+
+    trades.unshift(trade);
+
+    if (!saveData()) {
+        trades.shift();
+        return;
+    }
+
+    this.reset();
+
+    document.getElementById("tradeForm")
+    .classList.add("hidden");
+
+    displayTrades();
+
+});
+
+function addText(parent, tag, content, className) {
+
+    const el = document.createElement(tag);
+    el.textContent = content;
+
+    if (className) {
+        el.className = className;
+    }
+
+    parent.appendChild(el);
+
+    return el;
+}
+
+function displayTrades() {
+
+    const box = document.getElementById("trades");
+
+    box.innerHTML = "";
+
+    let wins = 0;
+    let losses = 0;
+
+    trades.forEach(t => {
+
+        if (t.result === "Win") wins++;
+        if (t.result === "Loss") losses++;
+
+    });
+
+    document.getElementById("total").textContent =
+    trades.length;
+
+    document.getElementById("wins").textContent =
+    wins;
+
+    document.getElementById("losses").textContent =
+    losses;
+
+    if (trades.length === 0) {
+
+        addText(
+            box,
+            "p",
+            "No Trades Yet. Add Your First Trade!"
+        );
+
+        return;
+    }
+
+    trades.forEach((t,index) => {
+
+        const card = document.createElement("div");
+        card.className = "trade";
+
+        addText(
+            card,
+            "h3",
+            "TRADE SHEET #" + (trades.length-index)
+        );
+
+        addText(card,"p","📅 Date & Time: " + t.date.replace("T"," "));
+        addText(card,"p","📈 Market: " + t.market);
+        addText(card,"p","💰 Entry: " + t.entry);
+        addText(card,"p","📦 Units: " + t.units);
+        addText(card,"p","🛑 Stop Loss: " + t.sl);
+        addText(card,"p","🎯 Take Profit: " + t.tp);
+        addText(
+            card,
+            "p",
+            "📊 Result: " + t.result,
+            t.result === "Win" ? "win" :
+            t.result === "Loss" ? "loss" : "open"
+        );
+
+        addText(card,"p","↕️ Position: " + t.position);
+
+        const del = document.createElement("button");
+
+        del.className = "delete";
+        del.textContent = "DELETE TRADE";
+
+        del.addEventListener("click", () => {
+            deleteTrade(t.id);
+        });
+
+        card.appendChild(del);
+
+        box.appendChild(card);
+
+    });
+
+}
+
+function deleteTrade(id) {
+
+    if (confirm("Are you sure you want to delete this trade?")) {
+
+        const oldTrades = trades;
+
+        trades = trades.filter(t => t.id !== id);
+
+        if (!saveData()) {
+            trades = oldTrades;
+            return;
+        }
+
+        displayTrades();
+
+    }
+
+}
+
+function exportBackup() {
+
+    const data = JSON.stringify(trades,null,2);
+
+    const blob = new Blob(
+        [data],
+        {type:"application/json"}
+    );
+
+    const url = URL.createObjectURL(blob);
+
+    const a = document.createElement("a");
+
+    a.href = url;
+
+    a.download = "Koushal-Trading-Backup.json";
+
+    a.click();
+
+    URL.revokeObjectURL(url);
+
+}
+
+function importBackup(event) {
+
+    const file = event.target.files[0];
+
+    if (!file) return;
+
+    const reader = new FileReader();
+
+    reader.onload = function(e) {
+
+        try {
+
+            const data = JSON.parse(e.target.result);
+
+            const valid = Array.isArray(data) &&
+            data.every(t =>
+                t &&
+                typeof t === "object" &&
+                ["id","date","market","entry","units",
+                 "sl","tp","result","position"].every(k =>
+                    Object.prototype.hasOwnProperty.call(t,k)
+                ) &&
+                ["Open","Win","Loss","Break Even"].includes(t.result) &&
+                ["Buy","Sell"].includes(t.position) &&
+                ["date","market","entry","units","sl","tp"].every(k =>
+                    typeof t[k] === "string"
+                )
+            );
+
+            if (!valid) {
+                throw new Error("Invalid backup");
+            }
+
+            if (confirm(
+                "Restore backup? Your current trades will be replaced."
+            )) {
+
+                const oldTrades = trades;
+                trades = data;
+
+                if (saveData()) {
+                    displayTrades();
+                    alert("Backup restored successfully!");
+                } else {
+                    trades = oldTrades;
+                }
+
+            }
+
+        } catch {
+
+            alert("Invalid backup file!");
+
+        }
+
+        event.target.value = "";
+
+    };
+
+    reader.readAsText(file);
+
+}
+
+displayTrades();
+
+</script>
+
+</body>
+</html>
